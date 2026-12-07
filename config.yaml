@@ -1,0 +1,38 @@
+dataset:
+  name: UCF101
+  root: data/UCF-101
+  test_list: data/ucfTrainTestlist/testlist01.txt
+  clips_per_class: 50
+  frames_per_clip: 16
+  selection_seed: 2025
+
+classes:
+  # UCF101 class name: matching Kinetics-400 output label.
+  # The classifier is evaluated as a closed-set classifier over these labels.
+  Archery: archery
+  BenchPress: bench pressing
+  BoxingPunchingBag: punching bag
+  PlayingGuitar: playing guitar
+  PlayingPiano: playing piano
+  TaiChi: tai chi
+  TennisSwing: playing tennis
+  VolleyballSpiking: playing volleyball
+  BasketballDunk: dunking basketball
+  GolfSwing: golf driving
+
+models:
+  - r2plus1d_18
+  - mvit_v2_s
+
+experiment:
+  seeds: [17, 29, 43]
+  conditions:
+    - original
+    - shuffled
+    - repeated
+    - reversed
+    - blurred
+  include_blur: true
+  device: auto
+
+output_dir: outputs
