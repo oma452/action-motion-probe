@@ -42,7 +42,7 @@ classes:
   PullUps: {kinetics_labels: [pull ups], mapping_quality: clean}
   PushUps: {kinetics_labels: [push up], mapping_quality: clean}
   RockClimbingIndoor: {kinetics_labels: [rock climbing], mapping_quality: approximate}
-  SalsaSpins: {kinetics_labels: [salsa dancing], mapping_quality: approximate}
+  SalsaSpin: {kinetics_labels: [salsa dancing], mapping_quality: approximate}
   Shotput: {kinetics_labels: [shot put], mapping_quality: clean}
   SkateBoarding: {kinetics_labels: [skateboarding], mapping_quality: clean}
   Skiing: {kinetics_labels: [skiing (not slalom or crosscountry)], mapping_quality: clean}
