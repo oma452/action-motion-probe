@@ -96,11 +96,14 @@ frame-order intervention, not proof of motion understanding. The small gaps
 on this bounded subset are consistent with substantial appearance cues, but
 the interventions do not isolate appearance from motion.
 
-![Closed-set accuracy by frame intervention](figures/accuracy_by_condition.png)
+![Closed-set accuracy by frame intervention](results/accuracy_by_condition.png)
 
-![MViT-V2-S per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_mvit_v2_s.png)
+![MViT-V2-S per-class original-minus-shuffled accuracy](results/per_class_motion_reliance_mvit_v2_s.png)
 
-![R(2+1)D-18 per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_r2plus1d_18.png)
+![R(2+1)D-18 per-class original-minus-shuffled accuracy](results/per_class_motion_reliance_r2plus1d_18.png)
+
+The tracked summary table and per-class values are available in
+`results/summary.csv` and `results/per_class_accuracy.csv`.
 
 ## Limitations and reproducibility
 

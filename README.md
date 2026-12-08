@@ -10,6 +10,9 @@ short scientific write-up.
 > Google Colab's free T4 GPU. Observed results are reported below; they are
 > specific to this split, selected subset, and software setup.
 
+The reported summary and per-class CSVs, along with the generated plots, are
+tracked in `results/`.
+
 ## Quick start (Google Colab)
 
 1. Select a free GPU runtime (`Runtime` → `Change runtime type` → `T4 GPU`).
@@ -113,11 +116,14 @@ subset, while repeating one frame reduced accuracy more. The observed
 original-minus-shuffled gaps indicate sensitivity to this intervention and
 do not establish that either model understands motion.
 
-![Closed-set accuracy by frame intervention](figures/accuracy_by_condition.png)
+![Closed-set accuracy by frame intervention](results/accuracy_by_condition.png)
 
-![MViT-V2-S per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_mvit_v2_s.png)
+![MViT-V2-S per-class original-minus-shuffled accuracy](results/per_class_motion_reliance_mvit_v2_s.png)
 
-![R(2+1)D-18 per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_r2plus1d_18.png)
+![R(2+1)D-18 per-class original-minus-shuffled accuracy](results/per_class_motion_reliance_r2plus1d_18.png)
+
+Machine-readable results: [`summary.csv`](results/summary.csv) and
+[`per_class_accuracy.csv`](results/per_class_accuracy.csv).
 
 ## Project layout
 
