@@ -16,7 +16,7 @@ dataset:
 classes:
   Archery: {kinetics_labels: [archery], mapping_quality: clean}
   BasketballDunk: {kinetics_labels: [dunking basketball], mapping_quality: clean}
-  BasketballShooting: {kinetics_labels: [shooting basketball], mapping_quality: clean}
+  Basketball: {kinetics_labels: [shooting basketball], mapping_quality: clean}
   BenchPress: {kinetics_labels: [bench pressing], mapping_quality: clean}
   BodyWeightSquats: {kinetics_labels: [squat], mapping_quality: clean}
   BoxingPunchingBag: {kinetics_labels: [punching bag], mapping_quality: clean}
