@@ -105,6 +105,62 @@ the interventions do not isolate appearance from motion.
 The tracked summary table and per-class values are available in
 `results/summary.csv` and `results/per_class_accuracy.csv`.
 
+## Version 2: broader labels and order-sensitive actions
+
+### Question and setup
+
+Version 2 preserves the v1 code and results, while asking whether stronger
+full-label and motion-centered evaluations change the picture. UCF101 split 1
+uses 40 configured classes (31 clean Kinetics label matches and 9 approximate
+semantic matches), with a default cap of 25 videos per class. All ten v1
+classes are included. R(2+1)D-18, MViT-V2-S, and a Kinetics VideoMAE checkpoint
+are evaluated over their complete Kinetics output spaces for top-1/top-5, as
+well as over the union of mapped labels for a comparable closed-set score.
+Acceptable labels are fixed in `configs/v2.yaml` before inference and checked
+exactly against each model's own label metadata.
+
+Something-Something V2 validation videos are evaluated with the public
+`MCG-NJU/videomae-base-finetuned-ssv2` model. The configured reversal group
+contains directional or order-reversing label pairs; the outcome group
+contains pairs where reversal is not an opposite action. The first group
+reports baseline opposite predictions, conditional and unconditional
+reversal flip rates, and strict paired-label rates. Push/pull additionally
+counts any opposite-direction push or pull as a broad flip. The outcome group
+reports pair-restricted accuracy for original, shuffled, repeated-frame, and
+first-half-only inputs, without a reversal flip rate. SSv2 examples are capped
+at 25 per label by default.
+
+V2 UCF interventions include shuffled, reversed, repeated-frame, temporal
+downsampling by two and four, shared-permutation 4×4 patch scrambling, and
+frame differences. The SSv2 group-specific condition sets follow the pair
+protocol above. Fixed seeds are used for selection and randomized
+interventions, and decoded frame sequences are cached. Video-level bootstrap
+intervals use 1,000 resamples. Exact paired McNemar tests compare original
+with each condition, with Holm correction. Mean probability change for the
+acceptable true-label set is included alongside accuracy.
+
+Patch-scrambled and frame-difference inputs are out of distribution for
+RGB-trained models. Their scores describe how much signal survives those
+input changes; they are not pure estimates of motion reliance. The per-class
+scatter plot therefore uses original-minus-shuffled and
+original-minus-patch-scrambled accuracy as intervention contrasts, not as a
+causal decomposition of appearance and motion. VideoMAE checkpoints are
+licensed CC BY-NC 4.0; users should review the license terms.
+
+### Results
+
+**Pending execution.** Do not enter numbers here until `run_all.py
+--config configs/v2.yaml` has completed and `results/v2/failures.csv`, the
+summary CSVs, and plots have been inspected. Populate the table and figure
+references only from generated result files.
+
+| Dataset / model | Condition | Top-1 / pair accuracy | Top-5 | Mean true-label probability drop | 95% video-bootstrap CI |
+|---|---|---:|---:|---:|---|
+| Pending run | — | — | — | — | — |
+
+Generated figures: UCF per-class motion/appearance signal-survival scatters
+and the SSv2 reversal-flip-rate bar chart will be linked here after execution.
+
 ## Limitations and reproducibility
 
 The probe uses one official split, a capped class-balanced subset, and a

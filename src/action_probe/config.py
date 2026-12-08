@@ -20,8 +20,8 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise ValueError(f"Missing configuration sections: {', '.join(sorted(missing))}")
     if not config["classes"] or not isinstance(config["classes"], dict):
         raise ValueError("'classes' must map UCF101 class names to Kinetics labels")
-    if not config["models"] or not isinstance(config["models"], list):
-        raise ValueError("'models' must be a non-empty list")
+    if not config["models"] or not isinstance(config["models"], (list, dict)):
+        raise ValueError("'models' must be a non-empty list or mapping")
     seeds = config["experiment"].get("seeds", [])
     if len(seeds) != 3:
         raise ValueError("The configured 95% intervals require exactly three random seeds")

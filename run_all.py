@@ -18,10 +18,16 @@ from action_probe.visualize import make_plots
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config.yaml")
+    parser.add_argument("--max-videos-per-class", type=int, default=None,
+                        help="Override the configured per-class cap (default v2: 25)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     config = load_config(args.config)
+    if config.get("version") == 2:
+        from action_probe.v2.runner import run
+        run(config, args.max_videos_per_class)
+        return
     dataset = config["dataset"]
     clips = build_test_clips(
         video_root=dataset["root"],

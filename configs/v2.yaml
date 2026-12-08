@@ -1,0 +1,124 @@
+version: 2
+
+dataset:
+  name: UCF101
+  root: data/UCF-101
+  test_list: data/ucfTrainTestlist/testlist01.txt
+  clips_per_class: 25
+  frames_per_clip: 16
+  selection_seed: 2025
+  decoded_cache: data/cache/v2/ucf101
+
+# Keys are exact UCF101 folder/class names. Every Kinetics target is an exact
+# entry in torchvision's model metadata; acceptable alternatives are frozen
+# here before any v2 inference. Nulls denote classes excluded from the scored
+# set and are rejected by the runner.
+classes:
+  Archery: {kinetics_labels: [archery], mapping_quality: clean}
+  BasketballDunk: {kinetics_labels: [dunking basketball], mapping_quality: clean}
+  BasketballShooting: {kinetics_labels: [shooting basketball], mapping_quality: clean}
+  BenchPress: {kinetics_labels: [bench pressing], mapping_quality: clean}
+  BodyWeightSquats: {kinetics_labels: [squat], mapping_quality: clean}
+  BoxingPunchingBag: {kinetics_labels: [punching bag], mapping_quality: clean}
+  BreastStroke: {kinetics_labels: [swimming breast stroke], mapping_quality: clean}
+  CliffDiving: {kinetics_labels: [diving cliff], mapping_quality: clean}
+  CleanAndJerk: {kinetics_labels: [clean and jerk], mapping_quality: clean}
+  CricketShot: {kinetics_labels: [playing cricket], mapping_quality: approximate}
+  Diving: {kinetics_labels: [springboard diving], mapping_quality: approximate}
+  FrisbeeCatch: {kinetics_labels: [catching or throwing frisbee], mapping_quality: approximate}
+  GolfSwing: {kinetics_labels: [golf driving, golf chipping], mapping_quality: clean}
+  HammerThrow: {kinetics_labels: [hammer throw], mapping_quality: clean}
+  HighJump: {kinetics_labels: [high jump], mapping_quality: clean}
+  HorseRiding: {kinetics_labels: [riding or walking with horse], mapping_quality: approximate}
+  JavelinThrow: {kinetics_labels: [javelin throw], mapping_quality: clean}
+  JumpRope: {kinetics_labels: [skipping rope], mapping_quality: clean}
+  Kayaking: {kinetics_labels: [canoeing or kayaking], mapping_quality: clean}
+  LongJump: {kinetics_labels: [long jump], mapping_quality: clean}
+  Lunges: {kinetics_labels: [lunge], mapping_quality: clean}
+  MilitaryParade: {kinetics_labels: [marching], mapping_quality: approximate}
+  PoleVault: {kinetics_labels: [pole vault], mapping_quality: clean}
+  PlayingGuitar: {kinetics_labels: [playing guitar], mapping_quality: clean}
+  PlayingPiano: {kinetics_labels: [playing piano], mapping_quality: clean}
+  PullUps: {kinetics_labels: [pull ups], mapping_quality: clean}
+  PushUps: {kinetics_labels: [push up], mapping_quality: clean}
+  RockClimbingIndoor: {kinetics_labels: [rock climbing], mapping_quality: approximate}
+  SalsaSpins: {kinetics_labels: [salsa dancing], mapping_quality: approximate}
+  Shotput: {kinetics_labels: [shot put], mapping_quality: clean}
+  SkateBoarding: {kinetics_labels: [skateboarding], mapping_quality: clean}
+  Skiing: {kinetics_labels: [skiing (not slalom or crosscountry)], mapping_quality: clean}
+  SoccerJuggling: {kinetics_labels: [juggling soccer ball], mapping_quality: clean}
+  SoccerPenalty: {kinetics_labels: [shooting goal (soccer)], mapping_quality: approximate}
+  TaiChi: {kinetics_labels: [tai chi], mapping_quality: clean}
+  TennisSwing: {kinetics_labels: [playing tennis], mapping_quality: clean}
+  ThrowDiscus: {kinetics_labels: [throwing discus], mapping_quality: clean}
+  TrampolineJumping: {kinetics_labels: [bouncing on trampoline], mapping_quality: clean}
+  VolleyballSpiking: {kinetics_labels: [playing volleyball], mapping_quality: approximate}
+  WalkingWithDog: {kinetics_labels: [walking the dog], mapping_quality: clean}
+
+models:
+  kinetics:
+    - r2plus1d_18
+    - mvit_v2_s
+    - videomae_kinetics
+  ssv2:
+    - videomae_ssv2
+
+experiment:
+  seeds: [17, 29, 43]
+  device: auto
+  bootstrap_resamples: 1000
+  patch_grid: 4
+  conditions:
+    - original
+    - shuffled
+    - repeated
+    - reversed
+    - blurred
+    - downsample_2
+    - downsample_4
+    - patch_scrambled
+    - frame_difference
+
+ssv2:
+  root: data/ssv2
+  video_dir: data/ssv2/videos
+  validation_annotations: data/ssv2/something-something-v2-validation.json
+  labels_file: data/ssv2/something-something-v2-labels.json
+  decoded_cache: data/cache/v2/ssv2
+  clips_per_label: 25
+  selection_seed: 2025
+  model_id: MCG-NJU/videomae-base-finetuned-ssv2
+  # Names are canonical SSv2 templates. At runtime these are resolved through
+  # the model's own id2label (exact literal strings, including [something]).
+  reversal_pairs:
+    - ["Pushing [something] from left to right", "Pushing [something] from right to left"]
+    - ["Pulling [something] from left to right", "Pulling [something] from right to left"]
+    - ["Moving [something] down", "Moving [something] up"]
+    - ["Moving [something] away from the camera", "Moving [something] towards the camera"]
+    - ["Moving [something] and [something] away from each other", "Moving [something] and [something] closer to each other"]
+    - ["Moving [something] away from [something]", "Moving [something] closer to [something]"]
+    - ["Moving away from [something] with your camera", "Approaching [something] with your camera"]
+    - ["Turning the camera left while filming [something]", "Turning the camera right while filming [something]"]
+    - ["Turning the camera downwards while filming [something]", "Turning the camera upwards while filming [something]"]
+    - ["Opening [something]", "Closing [something]"]
+    - ["Taking [something] out of [something]", "Putting [something] into [something]"]
+  outcome_pairs:
+    - ["Pretending to open [something] without actually opening it", "Pretending to close [something] without actually closing it"]
+    - ["Plugging [something] into [something]", "Plugging [something] into [something] but pulling it right out as you remove your hand"]
+    - ["Pouring [something] into [something]", "Pouring [something] out of [something]"]
+    - ["Throwing [something] in the air and catching it", "Throwing [something] in the air and letting it fall"]
+    - ["Lifting [something] up completely without letting it drop down", "Lifting [something] up completely, then letting it drop down"]
+    - ["Lifting up one end of [something] without letting it drop down", "Lifting up one end of [something], then letting it drop down"]
+    - ["Tilting [something] with [something] on it slightly so it doesn't fall down", "Tilting [something] with [something] on it until it falls off"]
+    - ["Moving [something] across a surface without it falling down", "Moving [something] across a surface until it falls down"]
+    - ["Poking a stack of [something] without the stack collapsing", "Poking a stack of [something] so the stack collapses"]
+    - ["Spinning [something] so it continues spinning", "Spinning [something] that quickly stops spinning"]
+  push_pull_direction_group:
+    left_to_right:
+      - "Pushing [something] from left to right"
+      - "Pulling [something] from left to right"
+    right_to_left:
+      - "Pushing [something] from right to left"
+      - "Pulling [something] from right to left"
+
+output_dir: results/v2

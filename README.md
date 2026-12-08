@@ -166,3 +166,55 @@ fill its Results section only after running the pipeline.
 
 AI coding assistance was used to scaffold and implement this project.
 Scientific decisions, outputs, and interpretations require human review.
+
+## Version 2
+
+V2 retains the v1 pipeline, data, results, and figures above. It adds a harder
+UCF101 split-1 transfer evaluation and an order-sensitive Something-Something
+V2 benchmark. All v2 outputs are written to `results/v2/`; no v2 scores are
+claimed until the run generates CSVs. Use `configs/v2.yaml`:
+
+```bash
+python run_all.py --config configs/v2.yaml
+```
+
+The default cap is 25 videos per UCF101 class and per SSv2 label. The CLI
+`--max-videos-per-class N` overrides the cap for both datasets. Download and
+extract UCF101 and its official split-1 lists as above. Obtain SSv2 validation
+videos and annotations separately under the dataset licence, placing them at
+the paths in `configs/v2.yaml`; the code does not fetch those videos. Decoded
+16-frame clips are cached under `data/cache/v2/`.
+
+V2 uses R(2+1)D-18 and MViT-V2-S from torchvision metadata, plus the public
+[Kinetics VideoMAE](https://huggingface.co/MCG-NJU/videomae-base-finetuned-kinetics)
+and [SSv2 VideoMAE](https://huggingface.co/MCG-NJU/videomae-base-finetuned-ssv2)
+checkpoints. The VideoMAE checkpoints are licensed CC BY-NC 4.0; review that
+non-commercial licence before use.
+Every configured Kinetics label is checked as an exact case-sensitive string
+against each model's own output labels. The 40 UCF101 classes comprise 31
+clean mappings and 9 approximate mappings, reported separately. Exact
+acceptable label sets are frozen in the config. UCF reports full 400-way
+top-1/top-5 as well as accuracy restricted to the mapped logits.
+
+SSv2 labels are resolved from the supplied label file and checked against
+VideoMAE's own `id2label` strings (allowing the dataset's `[something]`
+placeholder notation). Reversal pairs and outcome pairs are separated in the
+config. Reversal reporting includes the original opposite-label baseline,
+conditional and unconditional reversal flip rates, and strict paired-label
+rate. Push/pull also has a broad opposite-direction rate. Outcome pairs use
+pair accuracy on original, shuffled, repeated-frame, and first-half-only
+clips; reversal flip rates are not computed for those pairs.
+
+V2 additionally measures temporal downsampling, shared-permutation 4×4 patch
+scrambling, and frame differences on UCF clips. Bootstrap intervals resample
+videos (1,000 resamples); paired exact McNemar tests compare original with
+each condition and receive Holm correction. Per-video true-class probability
+drops and per-class motion/appearance signal-survival scatter plots are saved
+with the summaries. Patch scrambling and frame differences are out of
+distribution for RGB-trained models. Interpret their scores as **how much
+signal survives** those input changes, not as pure measures of motion reliance.
+
+Inspect `results/v2/failures.csv` before interpreting generated summaries.
+The v2 README and paper results tables are intentionally blank until a real
+run has produced the corresponding CSVs; copy reported numbers and figures
+from those generated files only.
