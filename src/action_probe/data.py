@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from pathlib import Path
 import random
 
+import av
 import torch
-from torchvision.io import read_video
 
 
 @dataclass(frozen=True)
@@ -72,8 +72,13 @@ def build_test_clips(
 
 def read_clip(path: str | Path, frames_per_clip: int) -> torch.Tensor:
     """Decode and evenly sample a clip as uint8 TCHW, repeating short clips."""
-    video, _, _ = read_video(str(path), pts_unit="sec", output_format="TCHW")
-    if video.numel() == 0:
+    with av.open(str(path)) as container:
+        frames = [
+            torch.from_numpy(frame.to_ndarray(format="rgb24"))
+            for frame in container.decode(video=0)
+        ]
+    if not frames:
         raise ValueError(f"No video frames could be decoded from {path}")
+    video = torch.stack(frames).permute(0, 3, 1, 2)
     indices = torch.linspace(0, video.shape[0] - 1, frames_per_clip).round().long()
     return video[indices].contiguous()

@@ -6,9 +6,9 @@ It evaluates Kinetics-400-pretrained R(2+1)D-18 and MViT-V2-S on a bounded
 subset of UCF101 and saves prediction-level and summary CSVs, plots, and a
 short scientific write-up.
 
-> **Results status:** no dataset-backed experiment has been run yet. This
-> repository contains an implemented protocol, not empirical findings.
-> Nothing in the example configuration or manuscript is a reported result.
+> **Results status (2026-12-08):** the configured experiment has been run on
+> Google Colab's free T4 GPU. Observed results are reported below; they are
+> specific to this split, selected subset, and software setup.
 
 ## Quick start (Google Colab)
 
@@ -88,13 +88,44 @@ It can be wide and is not a substitute for resampling clips or using
 multiple official splits. Inspect `failures.csv` and the prediction counts
 before interpreting accuracy.
 
+## Results (2026-12-08)
+
+The official split-1 test list yielded 397 selected videos across the ten
+configured classes (the 50-video cap therefore was not reached for every
+class). Each video was evaluated with both models, all three shuffle seeds,
+and all five conditions: 11,910 successful predictions total. The run used a
+free Colab T4 GPU, PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, and PyAV
+19.0.2 for video decoding. `outputs/failures.csv` contained only its header:
+there were no decode or inference failures.
+
+| Model | Original | Shuffled | Repeated | Reversed | Blurred | Original − shuffled |
+|---|---:|---:|---:|---:|---:|---:|
+| MViT-V2-S | 100.00% | 99.83% | 92.44% | 99.75% | 98.49% | 0.17 pp |
+| R(2+1)D-18 | 95.21% | 93.20% | 88.67% | 94.96% | 93.20% | 2.02 pp |
+
+The 95% seed-level t interval for shuffled accuracy was 99.47–100.00% for
+MViT-V2-S and 89.89–96.51% for R(2+1)D-18. For the other model-condition
+means, all three seed accuracies were identical, so the computed interval
+collapses to the mean. These intervals reflect shuffle-seed variability on
+shared videos; they do not capture uncertainty over videos or official
+splits. Both models retained high accuracy after shuffling on this closed-set
+subset, while repeating one frame reduced accuracy more. The observed
+original-minus-shuffled gaps indicate sensitivity to this intervention and
+do not establish that either model understands motion.
+
+![Closed-set accuracy by frame intervention](figures/accuracy_by_condition.png)
+
+![MViT-V2-S per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_mvit_v2_s.png)
+
+![R(2+1)D-18 per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_r2plus1d_18.png)
+
 ## Project layout
 
 ```text
 config.yaml                     experiment configuration
 download_ucf101.py              download official split-list archive
 run_all.py                       evaluation → analysis → visualization
-src/action_probe/data.py         official split selection and video sampling
+src/action_probe/data.py         official split selection and PyAV video sampling
 src/action_probe/perturb.py      frame interventions
 src/action_probe/models.py       pretrained torchvision models and label map
 src/action_probe/evaluate.py     inference and prediction CSV

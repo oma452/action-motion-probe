@@ -8,10 +8,12 @@ evaluation compares Kinetics-400-pretrained R(2+1)D-18 and MViT-V2-S on a
 reproducibly selected subset of UCF101 split 1. Each test clip is evaluated
 with its original frame order, shuffled frames, one repeated frame, reversed
 order, and optionally spatially blurred frames. The main estimand is the
-difference between original and shuffled closed-set top-1 accuracy. The
-repository implements the full pipeline, but no dataset-backed model
-evaluation is recorded in this manuscript: result values must be generated
-by running the experiment and are not inferred or fabricated here.
+difference between original and shuffled closed-set top-1 accuracy. On 397
+selected videos, MViT-V2-S scored 100.00% on original clips and 99.83% on
+shuffled clips (a 0.17 percentage-point gap); R(2+1)D-18 scored 95.21% and
+93.20%, respectively (a 2.02-point gap). These results describe one split
+and a closed-set ten-label evaluation, and do not establish motion
+understanding.
 
 ## Motivation and research questions
 
@@ -71,13 +73,34 @@ help distinguish order sensitivity from direction sensitivity.
 
 ## Results
 
-No experiment has been run as part of repository creation because the UCF101
-video archive and GPU-backed inference were not available in the creation
-environment. Consequently, this section intentionally contains no numerical
-findings. After execution, use `outputs/summary.csv`,
-`outputs/per_class_accuracy.csv`, and the generated PNG figures to report
-the observed results. Do not interpret the example configuration or
-expected trends as empirical evidence.
+The experiment was run on 2026-12-08 using a free Google Colab T4 GPU,
+PyTorch 2.14.1+cu130, torchvision 0.29.1+cu130, and PyAV 19.0.2. The official
+split-1 test list provided 397 selected videos across the ten configured
+classes. Both models produced predictions for all 397 videos, three seeds,
+and five conditions, for 11,910 predictions total. The failures file contained
+no decode or inference failures.
+
+| Model | Original | Shuffled | Repeated | Reversed | Blurred | Original − shuffled |
+|---|---:|---:|---:|---:|---:|---:|
+| MViT-V2-S | 100.00% | 99.83% | 92.44% | 99.75% | 98.49% | 0.17 pp |
+| R(2+1)D-18 | 95.21% | 93.20% | 88.67% | 94.96% | 93.20% | 2.02 pp |
+
+The 95% seed-level t interval for shuffled accuracy was 99.47–100.00% for
+MViT-V2-S and 89.89–96.51% for R(2+1)D-18. The intervals for the other
+condition means collapse to their means because all three seed accuracies
+were identical. The intervals describe shuffle-seed variability over shared
+videos, not uncertainty over videos or official splits. Both models retained
+high closed-set accuracy after shuffling, while repeated-frame accuracy was
+lower. The observed original-minus-shuffled gaps indicate sensitivity to
+frame-order intervention, not proof of motion understanding. The small gaps
+on this bounded subset are consistent with substantial appearance cues, but
+the interventions do not isolate appearance from motion.
+
+![Closed-set accuracy by frame intervention](figures/accuracy_by_condition.png)
+
+![MViT-V2-S per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_mvit_v2_s.png)
+
+![R(2+1)D-18 per-class original-minus-shuffled accuracy](figures/per_class_motion_reliance_r2plus1d_18.png)
 
 ## Limitations and reproducibility
 
