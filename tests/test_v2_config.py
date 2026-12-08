@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import yaml
+from action_probe.v2.runner import _normalize_ssv2_label
 
 
 def test_v2_keeps_v1_classes_and_freezes_mapping_quality():
@@ -28,3 +29,10 @@ def test_ssv2_pair_groups_have_exact_configured_sizes_and_bracketed_labels():
                for pair in config["ssv2"][group])
     assert all("[something]" in label for group in ("reversal_pairs", "outcome_pairs")
                for pair in config["ssv2"][group] for label in pair)
+
+
+def test_ssv2_dataset_placeholders_match_model_brackets():
+    assert _normalize_ssv2_label("Moving [part] of [something]") == "moving part of something"
+    assert _normalize_ssv2_label("Putting [number of] [something] onto [something]") == (
+        "putting number of something onto something"
+    )

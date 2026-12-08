@@ -4,6 +4,7 @@ import json
 import hashlib
 import logging
 import random
+import re
 from pathlib import Path
 
 import matplotlib
@@ -23,8 +24,9 @@ LOG = logging.getLogger(__name__)
 
 
 def _normalize_ssv2_label(value):
-    """Normalize the dataset's optional [something] placeholder spelling."""
-    return " ".join(str(value).replace("[something]", "something").split()).casefold()
+    """Normalize optional brackets around any SSv2 placeholder for dataset matching."""
+    unbracketed = re.sub(r"\[([^\]]+)\]", r"\1", str(value))
+    return " ".join(unbracketed.split()).casefold()
 
 
 def _cache_video(path: Path, cache_dir: Path, frames: int) -> torch.Tensor:
@@ -270,11 +272,17 @@ def _summarize(config,out,ucf,ss):
     if tables: pd.concat(tables,ignore_index=True).to_csv(out/"summary.csv",index=False)
 
 
-def run(config, max_videos_per_class=None):
+def run(config, max_videos_per_class=None, resume_ssv2=False):
     """Run v2 and save all outputs in its configured results directory."""
     out=Path(config["output_dir"]);out.mkdir(parents=True,exist_ok=True)
     device=_device(config["experiment"].get("device","auto"))
-    ucf=_run_kinetics(config,max_videos_per_class,device,out)
+    ucf_path=out/"ucf_predictions.csv"
+    if resume_ssv2:
+        if not ucf_path.is_file():
+            raise FileNotFoundError(f"Cannot resume SSv2: missing completed UCF predictions at {ucf_path}")
+        ucf=pd.read_csv(ucf_path)
+    else:
+        ucf=_run_kinetics(config,max_videos_per_class,device,out)
     ss=_run_ssv2(config,max_videos_per_class,device,out)
     _summarize(config,out,ucf,ss)
     print(f"V2 results written to {out.resolve()}")

@@ -20,13 +20,15 @@ def main() -> None:
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--max-videos-per-class", type=int, default=None,
                         help="Override the configured per-class cap (default v2: 25)")
+    parser.add_argument("--resume-ssv2", action="store_true",
+                        help="Resume v2 after UCF scoring using results/v2/ucf_predictions.csv")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     config = load_config(args.config)
     if config.get("version") == 2:
         from action_probe.v2.runner import run
-        run(config, args.max_videos_per_class)
+        run(config, args.max_videos_per_class, resume_ssv2=args.resume_ssv2)
         return
     dataset = config["dataset"]
     clips = build_test_clips(
