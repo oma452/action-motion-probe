@@ -29,6 +29,12 @@ def _normalize_ssv2_label(value):
     return " ".join(unbracketed.split()).casefold()
 
 
+def _top_predictions(logits, k=5):
+    """Return a scalar top-1 class index and a list of the top-k class indices."""
+    indices = logits.topk(k).indices.tolist()
+    return int(indices[0]), [int(index) for index in indices]
+
+
 def _cache_video(path: Path, cache_dir: Path, frames: int) -> torch.Tensor:
     cache_dir.mkdir(parents=True, exist_ok=True)
     digest=hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:16]
@@ -78,19 +84,18 @@ def _run_kinetics(config, cap, device, out):
                             with torch.inference_mode(): logits = model(x)[0]
                         else:
                             frames = [f.permute(1,2,0).numpy() for f in changed]
-                            x = processor(videos=[frames], return_tensors="pt")["pixel_values"].to(device)
+                            x = processor(images=frames, return_tensors="pt")["pixel_values"].to(device)
                             with torch.inference_mode(): logits = model(pixel_values=x).logits[0]
                         probs = logits.softmax(-1)
-                        top_indices = logits.topk(5).indices.tolist()
-                        top1, top5 = top_indices[0], top_indices
+                        top1, top5 = _top_predictions(logits)
                         true_idx = resolved[info.class_name]
                         closed = logits[union]
                         closed_pred = union[int(closed.argmax())]
                         rows.append({"dataset":"ucf101","model":model_name,"video":str(info.path),"true_class":info.class_name,
                             "mapping_quality":class_map[info.class_name]["mapping_quality"],"seed":seed,"condition":condition,
-                            "top1_correct":int(top1[0] in true_idx),"top5_correct":int(bool(set(top1)&set(true_idx))),
+                            "top1_correct":int(top1 in true_idx),"top5_correct":int(bool(set(top5)&set(true_idx))),
                             "closed_top1_correct":int(closed_pred in true_idx),"closed_top5_correct":int(bool(set(union[i] for i in closed.topk(min(5,len(union))).indices.tolist())&set(true_idx))),
-                            "predicted_label":categories[top1[0]],"p_true":float(probs[true_idx].sum()),"p_true_drop":None})
+                            "predicted_label":categories[top1],"p_true":float(probs[true_idx].sum()),"p_true_drop":None})
                     except Exception as exc:
                         failures.append({"dataset":"ucf101","model":model_name,"video":str(info.path),"condition":condition,"seed":seed,"error":str(exc)})
         del model
@@ -171,7 +176,7 @@ def _run_ssv2(config, cap, device, out):
             changed=perturb_clip(clip,condition,0,config["experiment"].get("patch_grid",4))
             frames=[f.permute(1,2,0).numpy() for f in changed]
             try:
-                x=processor(videos=[frames],return_tensors="pt")["pixel_values"].to(device)
+                x=processor(images=frames,return_tensors="pt")["pixel_values"].to(device)
                 with torch.inference_mode(): logits=model(pixel_values=x).logits[0]
                 pi=[resolved[label] for label in pair]
                 probabilities=logits.softmax(-1)
