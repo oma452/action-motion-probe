@@ -6,6 +6,10 @@ It evaluates Kinetics-400-pretrained R(2+1)D-18 and MViT-V2-S on a bounded
 subset of UCF101 and saves prediction-level and summary CSVs, plots, and a
 short scientific write-up.
 
+## Key result
+
+On 397 UCF101 test videos, shuffling the frames barely changed closed-set accuracy (MViT-V2-S 100.00% to 99.83%, R(2+1)D-18 95.21% to 93.20%), while repeating a single frame cost more (92.44% and 88.67%). Both models lean heavily on static appearance on this subset. Full numbers, intervals and figures are in [Results](#results-2026-12-08).
+
 > **Results status (2026-12-08):** the configured experiment has been run on
 > Google Colab's free T4 GPU. Observed results are reported below; they are
 > specific to this split, selected subset, and software setup.
