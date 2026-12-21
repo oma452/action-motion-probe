@@ -105,7 +105,7 @@ the interventions do not isolate appearance from motion.
 The tracked summary table and per-class values are available in
 `results/summary.csv` and `results/per_class_accuracy.csv`.
 
-## Version 2: broader labels and order-sensitive actions
+## Version 2 (planned, not yet run): broader labels and order-sensitive actions
 
 ### Question and setup
 
@@ -176,6 +176,4 @@ resample videos as well as perturbations.
 
 The code records package-based model weights, seed values, selected clip
 paths, per-prediction outcomes, and failures as CSV files. The README
-documents setup and execution. This project was developed with AI coding
-assistance; all scientific interpretations and generated results should be
-reviewed by the authors.
+documents setup and execution.

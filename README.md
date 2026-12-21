@@ -166,12 +166,7 @@ split, class-label correspondence, preprocessing, decoder, and torchvision
 weights version. `paper.md` describes the estimand, protocol, and limitations;
 fill its Results section only after running the pipeline.
 
-## AI assistance
-
-AI coding assistance was used to scaffold and implement this project.
-Scientific decisions, outputs, and interpretations require human review.
-
-## Version 2
+## Version 2 (planned, not yet run)
 
 V2 retains the v1 pipeline, data, results, and figures above. It adds a harder
 UCF101 split-1 transfer evaluation and an order-sensitive Something-Something
