@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+import zlib
 
 import pandas as pd
 import torch
@@ -59,9 +60,18 @@ def evaluate(
 
             if clip_number % 25 == 0:
                 LOGGER.info("%s: processed %d/%d clips", model_name, clip_number, len(clips))
+            # Independent, reproducible noise draw per clip and seed; the
+            # shuffle permutation keeps using the plain experiment seed so
+            # v1 results stay reproducible.
+            clip_key = zlib.crc32(str(clip_info.path).encode("utf-8"))
             for seed in seeds:
                 for condition in conditions:
-                    changed = perturb_clip(clip, condition, seed)
+                    changed = perturb_clip(
+                        clip,
+                        condition,
+                        seed,
+                        noise_seed=clip_key + seed * 1_000_003,
+                    )
                     try:
                         transformed = transform(changed).to(device)
                         # The torchvision video weight transform returns C,T,H,W.

@@ -145,6 +145,31 @@ seeds) show where the interventions actually bite:
 Machine-readable results: [`summary.csv`](results/summary.csv) and
 [`per_class_accuracy.csv`](results/per_class_accuracy.csv).
 
+## Corruption-robustness arm (built, not yet run)
+
+The same 397-clip subset, both models, three seeds, and closed-set scoring,
+with image corruptions applied per frame instead of temporal interventions:
+Gaussian noise (sigma 10/25/50 on the 0–255 scale, `noise_s1/s2/s3`), spatial
+mean blur (kernel 5/9/15, `blur_s1/s2/s3`; s1 uses the v1 `blurred` kernel
+with replicate instead of zero border padding), and brightness/contrast shift (contrast 0.85/0.70/0.50 around the
+per-frame mean with brightness +10/+20/+30, `photometric_s1/s2/s3`), plus the
+original condition: 23,820 predictions. Noise draws are independent per clip
+and seed. This asks how much accuracy survives image degradation, which
+complements the temporal probe: a model leaning on static appearance should
+still degrade as that appearance is corrupted.
+
+```bash
+python run_all.py --config configs/corruption.yaml
+```
+
+Outputs go to `results/corruption/` (`summary.csv` with
+`accuracy_drop_vs_original`, `per_class_accuracy.csv`, `seed_accuracy.csv`,
+`accuracy_by_condition.png`, and the severity-curve figure
+`corruption_robustness.png`). A ready-to-run Colab notebook is at
+`notebooks/corruption_robustness_colab.ipynb`. No corruption scores are
+claimed until that run generates the CSVs; inspect
+`results/corruption/failures.csv` before interpreting them.
+
 ## Project layout
 
 ```text

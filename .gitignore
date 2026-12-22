@@ -1,5 +1,7 @@
 data/
 outputs/
+results/corruption/predictions.csv
+results/corruption/failures.csv
 __pycache__/
 .pytest_cache/
 *.py[cod]

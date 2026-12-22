@@ -41,11 +41,18 @@ def summarize(results: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Dat
         summary["mean_accuracy"]
         + _T_95_DF2 * summary["seed_std"] / summary["n_seeds"].pow(0.5)
     ).clip(upper=1)
-    summary["motion_reliance"] = summary["model"].map(
+    original = (
         summary[summary["condition"] == "original"]
         .set_index("model")["mean_accuracy"]
-        - summary[summary["condition"] == "shuffled"]
+    )
+    shuffled = (
+        summary[summary["condition"] == "shuffled"]
         .set_index("model")["mean_accuracy"]
+    )
+    # NaN when a run has no shuffled condition (e.g. the corruption arm).
+    summary["motion_reliance"] = summary["model"].map(original - shuffled)
+    summary["accuracy_drop_vs_original"] = (
+        summary["model"].map(original) - summary["mean_accuracy"]
     )
     return seed_accuracy, per_class, summary
 

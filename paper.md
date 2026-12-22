@@ -105,6 +105,25 @@ the interventions do not isolate appearance from motion.
 The tracked summary table and per-class values are available in
 `results/summary.csv` and `results/per_class_accuracy.csv`.
 
+## Corruption-robustness arm (built, not yet run)
+
+To complement the temporal interventions, a corruption arm reuses the same
+397 selected clips, both models, three seeds, and closed-set scoring, and
+applies per-frame image corruptions at three severities: Gaussian noise
+(sigma 10/25/50 on the 0–255 scale, independent draws per clip and seed),
+spatial mean blur (kernel 5/9/15; the mildest uses the v1 blurred
+kernel with replicate instead of zero border padding), and brightness/contrast shift (contrast 0.85/0.70/0.50 around the
+per-frame mean, brightness +10/+20/+30). With the original condition this is
+23,820 predictions. The estimand is accuracy drop versus original at each
+severity: how much of the appearance signal the models rely on survives image
+degradation. Configuration: `configs/corruption.yaml`; Colab notebook:
+`notebooks/corruption_robustness_colab.ipynb`; outputs:
+`results/corruption/`.
+
+**Pending execution.** No corruption numbers are reported until the run
+generates `results/corruption/summary.csv` and the failures file has been
+inspected.
+
 ## Version 2 (planned, not yet run): broader labels and order-sensitive actions
 
 ### Question and setup

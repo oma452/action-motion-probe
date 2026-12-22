@@ -46,6 +46,56 @@ def make_plots(output_dir: str | Path) -> list[Path]:
     plt.close(figure)
     paths.append(path)
 
+    corruption_families = {
+        "Gaussian noise": ["noise_s1", "noise_s2", "noise_s3"],
+        "Blur": ["blur_s1", "blur_s2", "blur_s3"],
+        "Brightness/contrast": [
+            "photometric_s1",
+            "photometric_s2",
+            "photometric_s3",
+        ],
+    }
+    if any(
+        condition in conditions
+        for family in corruption_families.values()
+        for condition in family
+    ):
+        figure, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+        for axis, (family, family_conditions) in zip(
+            axes, corruption_families.items()
+        ):
+            for model in models:
+                subset = (
+                    summary[summary["model"] == model]
+                    .set_index("condition")
+                    .reindex(["original"] + family_conditions)
+                )
+                axis.errorbar(
+                    range(len(subset)),
+                    subset["mean_accuracy"],
+                    yerr=[
+                        subset["mean_accuracy"] - subset["ci95_low"],
+                        subset["ci95_high"] - subset["mean_accuracy"],
+                    ],
+                    marker="o",
+                    capsize=3,
+                    label=model,
+                )
+            axis.set_xticks(range(4), ["original", "s1", "s2", "s3"])
+            axis.set_title(family)
+            axis.set_ylim(0, 1)
+            axis.grid(alpha=0.3)
+        axes[0].set_ylabel("Closed-set top-1 accuracy")
+        axes[0].legend()
+        figure.suptitle(
+            "Corruption robustness by severity (95% seed-level t intervals)"
+        )
+        figure.tight_layout()
+        path = directory / "corruption_robustness.png"
+        figure.savefig(path, dpi=180)
+        plt.close(figure)
+        paths.append(path)
+
     class_summary = (
         per_class.groupby(["model", "condition", "class"], as_index=False)
         .agg(accuracy=("accuracy", "mean"))
