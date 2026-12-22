@@ -1,5 +1,7 @@
 # Do Video Action Models Use Motion? A Frame-Perturbation Probe
 
+[![CI](https://github.com/oma452/action-motion-probe/actions/workflows/ci.yml/badge.svg)](https://github.com/oma452/action-motion-probe/actions/workflows/ci.yml)
+
 ![Closed-set accuracy by frame intervention](results/accuracy_by_condition.png)
 
 An executable, no-training probe of whether pretrained video classifiers
