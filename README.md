@@ -1,5 +1,9 @@
 # Do Video Action Models Use Motion? A Frame-Perturbation Probe
 
+[![CI](https://github.com/oma452/action-motion-probe/actions/workflows/ci.yml/badge.svg)](https://github.com/oma452/action-motion-probe/actions/workflows/ci.yml)
+
+![Closed-set accuracy by frame intervention](results/accuracy_by_condition.png)
+
 An executable, no-training probe of whether pretrained video classifiers
 depend on temporal order or can recognize actions from static appearance.
 It evaluates Kinetics-400-pretrained R(2+1)D-18 and MViT-V2-S on a bounded
@@ -120,7 +124,19 @@ subset, while repeating one frame reduced accuracy more. The observed
 original-minus-shuffled gaps indicate sensitivity to this intervention and
 do not establish that either model understands motion.
 
-![Closed-set accuracy by frame intervention](results/accuracy_by_condition.png)
+Three per-class examples from `per_class_accuracy.csv` (means over the three
+seeds) show where the interventions actually bite:
+
+- **TaiChi, R(2+1)D-18:** shuffling drops accuracy from 92.86% to 76.19%
+  (−16.67 pp), the largest shuffle drop of any class and model. This slow,
+  order-defined action is where frame order matters most here.
+- **VolleyballSpiking, MViT-V2-S:** shuffling costs nothing (100.00% to
+  100.00%), but repeating one frame drops accuracy to 62.86% (−37.14 pp),
+  the largest repeated-frame drop. The model needs varied frames, not their
+  order, for this class.
+- **GolfSwing, R(2+1)D-18:** shuffling drops accuracy from 94.87% to 90.60%
+  (−4.27 pp) and repeating one frame to 74.36% (−20.51 pp), so both order
+  and frame variety carry some signal.
 
 ![MViT-V2-S per-class original-minus-shuffled accuracy](results/per_class_motion_reliance_mvit_v2_s.png)
 
